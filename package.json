@@ -1,0 +1,12 @@
+{
+  "name": "screenshot-js",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "screenshot-js": "./screenshot.js"
+  },
+  "dependencies": {
+    "puppeteer": "^24.0.0"
+  }
+}

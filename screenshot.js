@@ -15,6 +15,8 @@ const WAIT_UNTIL_VALUES = new Set([
   "networkidle2",
 ]);
 
+const PREFERS_COLOR_SCHEME_VALUES = new Set(["light", "dark"]);
+
 function printHelp() {
   console.log(`Usage: screenshot-js [options] [url-or-html-path]
        node screenshot.js [options] [url-or-html-path]
@@ -36,6 +38,7 @@ Options:
   --wait-until <evt>  When navigation is "done": load | domcontentloaded | networkidle0 |
                       networkidle2 (default: networkidle2)
   --wait-for-selector <sel>  After navigation, wait until this CSS selector matches
+  --prefers-color-scheme light|dark  Emulate CSS prefers-color-scheme (dark / light UI)
   --desktop           Include a desktop viewport capture (1440-wide)
   --mobile            Include a mobile viewport capture (390-wide)
                       Default if neither flag: desktop only. Pass both for two images.
@@ -55,6 +58,16 @@ function validateWaitUntil(v) {
   if (!WAIT_UNTIL_VALUES.has(n)) {
     throw new Error(
       `--wait-until must be one of: ${[...WAIT_UNTIL_VALUES].join(", ")}`
+    );
+  }
+  return n;
+}
+
+function validatePrefersColorScheme(v) {
+  const n = String(v).trim().toLowerCase();
+  if (!PREFERS_COLOR_SCHEME_VALUES.has(n)) {
+    throw new Error(
+      `--prefers-color-scheme must be light or dark`
     );
   }
   return n;
@@ -91,6 +104,7 @@ function parseArgs(argv) {
     chromeNoSandbox: false,
     chromeDisableSetuidSandbox: false,
     chromeIgnoreCertificateErrors: false,
+    prefersColorScheme: null,
   };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
@@ -142,6 +156,14 @@ function parseArgs(argv) {
       const v = argv[++i];
       if (v === undefined) throw new Error("--wait-for-selector requires a CSS selector");
       opts.waitForSelector = v;
+      continue;
+    }
+    if (a === "--prefers-color-scheme") {
+      const v = argv[++i];
+      if (v === undefined) {
+        throw new Error("--prefers-color-scheme requires light or dark");
+      }
+      opts.prefersColorScheme = validatePrefersColorScheme(v);
       continue;
     }
     if (a === "--json") {
@@ -282,6 +304,7 @@ async function main() {
       chromeNoSandbox,
       chromeDisableSetuidSandbox,
       chromeIgnoreCertificateErrors,
+      prefersColorScheme,
     } = parseArgs(process.argv);
 
     const chromeArgs = buildChromeArgs({
@@ -334,6 +357,13 @@ async function main() {
       }
     }
 
+    async function applyPrefersColorScheme(page) {
+      if (!prefersColorScheme) return;
+      await page.emulateMediaFeatures([
+        { name: "prefers-color-scheme", value: prefersColorScheme },
+      ]);
+    }
+
     function waitAfterNavigationMs(variant) {
       if (waitSeconds != null) {
         return waitSeconds * 1000;
@@ -368,6 +398,7 @@ async function main() {
         const page = await browser.newPage();
         await applyAuth(page);
         await page.setViewport({ width: 1440, height: 920, deviceScaleFactor: 2 });
+        await applyPrefersColorScheme(page);
         await navigateAndSettle(page, "desktop");
         await page.screenshot({ path: files.desktop, fullPage: true });
         fileEntries.push({
@@ -386,6 +417,7 @@ async function main() {
           isMobile: true,
           deviceScaleFactor: 2,
         });
+        await applyPrefersColorScheme(mobile);
         await navigateAndSettle(mobile, "mobile");
         await mobile.screenshot({ path: files.mobile, fullPage: true });
         fileEntries.push({
@@ -406,6 +438,7 @@ async function main() {
           files: fileEntries,
           waitUntil,
           waitForSelector: waitForSelector ?? null,
+          prefersColorScheme: prefersColorScheme ?? null,
           chromeArgs,
         })
       );

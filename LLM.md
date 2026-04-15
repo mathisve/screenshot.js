@@ -57,6 +57,7 @@ node screenshot.js [options] [url-or-html-path]
 | `--wait` | seconds | Extra delay after navigation (+ optional selector) before screenshot. Decimals OK. If omitted, defaults ~1s (desktop) / ~0.9s (mobile) per capture. |
 | `--wait-until` | event | `load` \| `domcontentloaded` \| `networkidle0` \| `networkidle2` (default **`networkidle2`**). |
 | `--wait-for-selector` | CSS selector | After `goto`, wait until element exists (60s). |
+| `--prefers-color-scheme` | `light` \| `dark` | Emulate CSS `prefers-color-scheme` before navigation (themed dark/light UI). |
 | `--json` | — | Single JSON object on stdout; errors too; `chromeArgs` listed on success. |
 | `--no-sandbox` | — | Passes `--no-sandbox` to Chromium. |
 | `--disable-setuid-sandbox` | — | Passes `--disable-setuid-sandbox` to Chromium. |
@@ -80,6 +81,7 @@ node screenshot.js [options] [url-or-html-path]
   ],
   "waitUntil": "networkidle2",
   "waitForSelector": null,
+  "prefersColorScheme": null,
   "chromeArgs": []
 }
 ```
@@ -134,6 +136,12 @@ node screenshot.js --out-dir ./shots --prefix run1 https://example.com
 
 ```bash
 node screenshot.js --wait-until domcontentloaded --wait-for-selector "#root" --wait 2 --prefix spa http://localhost:5173
+```
+
+**Dark theme (emulated `prefers-color-scheme: dark`)**
+
+```bash
+node screenshot.js --prefers-color-scheme dark --prefix dark https://example.com
 ```
 
 **Bearer token (use env to avoid leaking token in shell history)**

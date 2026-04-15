@@ -107,17 +107,20 @@ Do not pass both flags. Putting secrets on the command line can expose them in s
 
 **`--wait <seconds>`** — After navigation (and optional selector wait), wait this many seconds **before** capturing. Decimals are allowed (`--wait 1.5`).
 
+**`--prefers-color-scheme light|dark`** — Emulate the CSS [`prefers-color-scheme`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme) media feature so `@media (prefers-color-scheme: dark)` / `light` styles apply (dark UI vs light UI). Set **before** navigation on each viewport. Omit the flag to use Chromium’s default.
+
 If you omit `--wait`, the script uses short built-in delays (about 1s after desktop load, 0.9s after mobile). When `--wait` is set, each capture uses that delay after its navigation.
 
 ```bash
 node screenshot.js --wait-until domcontentloaded http://localhost:3000
 node screenshot.js --wait-for-selector "#app" --wait 2 https://example.com
 node screenshot.js --prefix latest --wait 2.5 https://example.com
+node screenshot.js --prefers-color-scheme dark --prefix theme https://example.com
 ```
 
 ### JSON output (`--json`)
 
-Print a **single JSON object** on stdout (no human-readable lines). On success: `ok`, `url`, `files` (each entry has `variant` and absolute `path`), `waitUntil`, `waitForSelector`, `chromeArgs`. On failure: `ok: false`, `error`, and `url` when known. Exit code **1** on error.
+Print a **single JSON object** on stdout (no human-readable lines). On success: `ok`, `url`, `files` (each entry has `variant` and absolute `path`), `waitUntil`, `waitForSelector`, `prefersColorScheme`, `chromeArgs`. On failure: `ok: false`, `error`, and `url` when known. Exit code **1** on error.
 
 ```bash
 node screenshot.js --json --prefix latest https://example.com
